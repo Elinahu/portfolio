@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="440" viewBox="0 0 700 440">
+<defs><pattern id="g" width="35" height="35" patternUnits="userSpaceOnUse"><path d="M35 0H0v35" fill="none" stroke="#71816e" opacity=".18"/></pattern></defs>
+<path fill="#d9dfca" d="M0 0h700v440H0z"/><path fill="url(#g)" d="M0 0h700v440H0z"/>
+<ellipse cx="350" cy="351" rx="140" ry="20" fill="#9ba78b" opacity=".32"/>
+<g stroke="#364337" stroke-width="1.5" fill="none"><path d="m350 55 132 86v158l-132 83-132-83V141Z" fill="#c1cbaa"/><path d="m218 141 132 83 132-83M350 224v158M262 113l132 84v158M306 84l132 85v158M218 194l132 83 132-83M218 246l132 83 132-83M306 355V197l132-84M262 327V169l132-85"/></g>
+<text x="30" y="405" fill="#46513d" font-family="Arial,sans-serif" font-size="12" letter-spacing="2">MODELING STUDY · PLACEHOLDER</text>
+</svg>

@@ -1,0 +1,180 @@
+/* Home: portrait and introduction, followed by four colorful section links. */
+body[data-page="home"] {
+  --ink: #191919;
+  /* Change these two variables to switch the homepage typefaces later. */
+  --heading-font: Cinzel, var(--serif);
+  --body-font: var(--sans);
+  color: var(--ink);
+  font-family: var(--body-font);
+}
+
+body[data-page="home"] .site-shell {
+  max-width: 1600px;
+  margin-inline: auto;
+  padding-inline: clamp(24px, 5vw, 80px);
+}
+
+.landing-main {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(65px, 10svh, 112px);
+  padding: 60px 0;
+}
+
+.landing-profile {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 550px);
+  align-items: center;
+  gap: clamp(36px, 5vw, 72px);
+  width: min(100%, 886px);
+}
+
+.landing-portrait {
+  height: 336px;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 6px 8px 0 var(--ink);
+  background: #c9d5b6;
+  transform-origin: center;
+  transition: transform 250ms ease-in-out;
+}
+
+.landing-portrait:hover {
+  transform: scale(1.06);
+}
+
+.landing-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+}
+
+.landing-intro h1 {
+  font: 700 clamp(40px, 4.2vw, 60px)/1.12 var(--heading-font);
+  letter-spacing: -.025em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.landing-gpa {
+  margin-top: 24px;
+  color: #b85200;
+  font: 600 clamp(22px, 2vw, 28px)/1.4 var(--body-font);
+}
+
+.landing-education {
+  display: grid;
+  gap: 9px;
+  margin-top: 12px;
+  color: #4f654c;
+  font: 400 20px/1.5 var(--body-font);
+}
+.landing-university { font-size: 22px; font-weight: 500; }
+.landing-period { white-space: nowrap; }
+
+.landing-sections {
+  --tile-size: clamp(74.8px, 7.48vw, 102px);
+  display: grid;
+  grid-template-columns: repeat(4, var(--tile-size));
+  gap: clamp(28px, 3.88vw, 53px);
+  width: max-content;
+  max-width: 100%;
+  padding: 0 0 6px;
+}
+
+.landing-link {
+  --tile-color: #ffe133;
+  --tile-angle: -15deg;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.landing-link:is(.is-engaged, .is-returning) { z-index: 2; }
+.landing-interaction, .landing-breath { display: grid; transform-origin: center; }
+.landing-interaction {
+  transform: scale(var(--interaction-scale, 1));
+  transition: transform 250ms ease-in-out;
+}
+.landing-link.is-resetting .landing-interaction { transition: none; }
+.landing-breath { animation: section-breathe 5.5s ease-in-out var(--breath-delay, 0s) infinite; }
+
+@keyframes section-breathe {
+  0%, 60%, 100% { transform: scale(1); }
+  30% { transform: scale(1.07); }
+}
+
+.tile-portfolio { --tile-color: #ff7163; --tile-angle: 12deg; }
+.tile-visual { --tile-color: #a375e5; --tile-angle: -10deg; }
+.tile-computing { --tile-color: #ff973c; --tile-angle: 18deg; }
+
+.landing-tile {
+  display: grid;
+  place-items: center;
+  width: var(--tile-size);
+  aspect-ratio: 1;
+  border: 3px solid var(--ink);
+  border-radius: 22%;
+  background: var(--tile-color);
+  box-shadow: 5px 8px 0 var(--ink);
+  transform: rotate(var(--tile-angle));
+  padding: 4px;
+}
+
+.landing-tile-label {
+  font-family: var(--heading-font);
+  font-size: clamp(10px, .95vw, 13px);
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.landing-link:focus-visible { outline: 3px solid var(--ink); outline-offset: 8px; border-radius: 8px; }
+
+@media (min-width: 701px) and (max-height: 760px) {
+  .landing-main { gap: 65px; padding-block: 40px; }
+  .landing-profile { grid-template-columns: 228px minmax(0, 550px); width: min(100%, 850px); }
+  .landing-portrait { height: 294px; }
+}
+
+@media (max-width: 700px) {
+  .landing-main { padding-block: 40px; gap: 54px; }
+  .landing-profile { grid-template-columns: minmax(100px, 32%) minmax(0, 1fr); gap: 24px; max-width: 500px; }
+  .landing-portrait { height: auto; aspect-ratio: 3 / 4; }
+  .landing-intro h1 { font-size: clamp(32px, 6.6vw, 46px); }
+  .landing-gpa { margin-top: 18px; font-size: 22px; }
+  .landing-education { gap: 8px; font-size: 16px; }
+  .landing-university { font-size: 18px; }
+  .landing-tile-label { font-size: 10px; }
+}
+
+@media (max-width: 540px) {
+  .landing-sections { grid-template-columns: repeat(2, var(--tile-size)); row-gap: 28px; }
+}
+
+@media (max-width: 380px) {
+  .landing-profile { gap: 18px; }
+  .landing-intro h1 { font-size: 32px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-portrait, .landing-tile, .landing-interaction { transition: none; }
+  .landing-breath { animation: none; }
+}

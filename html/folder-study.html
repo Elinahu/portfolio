@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A study of four folders, each pulled to a different position.">
+  <title>Folder Study</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f7f4e5;
+      --panel: #f1ead7;
+      --ink: #282922;
+      --muted: #5d5b4d;
+      --line: #afa994;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font: 400 16px/1.4 'Segoe UI', Arial, sans-serif;
+    }
+
+    main {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-height: 100svh;
+      max-width: 1640px;
+      margin-inline: auto;
+      padding: 0 clamp(14px, 4vw, 70px);
+    }
+
+    .page-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 3px 18px;
+      padding: clamp(11px, 2.5vh, 25px) 0;
+      border-bottom: 1px solid var(--ink);
+    }
+
+    h1 {
+      margin: 0;
+      font: 700 clamp(22px, 4vw, 38px)/1.12 Georgia, 'Times New Roman', serif;
+      letter-spacing: .045em;
+      text-transform: uppercase;
+    }
+
+    .page-header p { margin: 0; color: var(--muted); font-size: 13px; }
+
+    .folder-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-content: center;
+      gap: clamp(12px, 1.9vw, 30px);
+      padding: clamp(18px, 4vh, 42px) 0;
+    }
+
+    .folder-tile {
+      display: grid;
+      gap: 9px;
+      width: 100%;
+      min-width: 0;
+      padding: 0 0 9px;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      border-radius: 0;
+      color: inherit;
+      background: transparent;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .folder-tile:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 5px;
+    }
+
+    .folder-tile:is(:focus-visible, [aria-pressed="true"]) { border-bottom-color: var(--ink); }
+
+    .folder-tile canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 292 / 250;
+      border: 1px solid #c9bfa4;
+      background: var(--panel);
+    }
+
+    .caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-inline: 2px;
+      font: 400 clamp(15px, 1.7vw, 23px)/1.2 Georgia, 'Times New Roman', serif;
+    }
+
+    .caption strong {
+      color: var(--muted);
+      font: 500 12px/1.2 'Segoe UI', Arial, sans-serif;
+      letter-spacing: .08em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (hover: hover) {
+      .folder-tile:hover { border-bottom-color: var(--ink); }
+    }
+
+    @media (max-width: 900px) {
+      .folder-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 520px) {
+      .folder-grid { gap: 15px 12px; }
+      .folder-tile { gap: 6px; padding-bottom: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="page-header">
+      <h1>Folder Study</h1>
+      <p>Hover, focus, or tap to lift a file.</p>
+    </header>
+    <section class="folder-grid" aria-label="Four positions for the raised file">
+      <button type="button" class="folder-tile" data-file="1" aria-label="Raise file 01" aria-pressed="false">
+        <canvas width="292" height="250" aria-hidden="true"></canvas>
+        <span class="caption">File <strong>01</strong></span>
+      </button>
+      <button type="button" class="folder-tile" data-file="2" aria-label="Raise file 02" aria-pressed="false">
+        <canvas width="292" height="250" aria-hidden="true"></canvas>
+        <span class="caption">File <strong>02</strong></span>
+      </button>
+      <button type="button" class="folder-tile" data-file="3" aria-label="Raise file 03" aria-pressed="false">
+        <canvas width="292" height="250" aria-hidden="true"></canvas>
+        <span class="caption">File <strong>03</strong></span>
+      </button>
+      <button type="button" class="folder-tile" data-file="4" aria-label="Raise file 04" aria-pressed="false">
+        <canvas width="292" height="250" aria-hidden="true"></canvas>
+        <span class="caption">File <strong>04</strong></span>
+      </button>
+    </section>
+  </main>
+  <script>
+    const WIDTH = 292;
+    const HEIGHT = 250;
+    const BOX_WIDTH = 150;
+    const BOX_DEPTH = 105;
+    const BOX_RIM = 56;
+    const INK = '#292923';
+    const FILE_DEPTHS = [16, 38, 60, 82];
+    const FILE_GOLDS = ['#dab04c', '#dfb650', '#d2a343', '#d8ad4c'];
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const buttons = [...document.querySelectorAll('.folder-tile')];
+
+    function project(u, v, z) {
+      return [29 + u + .64 * v, 193 + .225 * u - .36 * v - z];
+    }
+
+    function polygon(context, points, fill, lineWidth = 3) {
+      context.beginPath();
+      context.moveTo(...points[0]);
+      for (const point of points.slice(1)) context.lineTo(...point);
+      context.closePath();
+      context.fillStyle = fill;
+      context.fill();
+      if (lineWidth) {
+        context.lineWidth = lineWidth;
+        context.stroke();
+      }
+    }
+
+    function plane(context, vertices, fill) {
+      polygon(context, vertices.map(vertex => project(...vertex)), fill);
+    }
+
+    function folderOutline(context, depth, top, index, fill) {
+      const point = (u, z) => project(u, depth, z);
+      const tab = 14 + 17 * index;
+      context.beginPath();
+      context.moveTo(...point(7, 8));
+      context.lineTo(...point(7, top - 5));
+      context.quadraticCurveTo(...point(7, top), ...point(13, top));
+      context.lineTo(...point(tab, top));
+      context.quadraticCurveTo(...point(tab + 5, top), ...point(tab + 8, top + 6));
+      context.quadraticCurveTo(...point(tab + 10, top + 11), ...point(tab + 17, top + 11));
+      context.lineTo(...point(tab + 48, top + 11));
+      context.quadraticCurveTo(...point(tab + 55, top + 11), ...point(tab + 57, top + 4));
+      context.quadraticCurveTo(...point(tab + 58, top), ...point(tab + 64, top));
+      context.lineTo(...point(136, top));
+      context.quadraticCurveTo(...point(144, top), ...point(144, top - 8));
+      context.lineTo(...point(144, 8));
+      context.closePath();
+      context.fillStyle = fill;
+      context.fill();
+      context.lineWidth = 2.6;
+      context.stroke();
+    }
+
+    function drawFolder(context, index, raised, emphasis) {
+      const depth = FILE_DEPTHS[index];
+      const lift = reduceMotion.matches ? 0 : 10 * emphasis;
+      const top = raised ? 126 + lift : 77;
+      folderOutline(context, depth + 3, top + 2, index, '#f0cc70');
+      folderOutline(context, depth, top, index, raised ? '#e6b84e' : FILE_GOLDS[index]);
+
+      if (raised) {
+        const [x, y] = project(76, depth, top - 29);
+        context.save();
+        context.transform(1, .225, 0, 1, x, y);
+        context.fillStyle = INK;
+        context.textAlign = 'center';
+        context.font = '700 30px Georgia, serif';
+        context.fillText(String(index + 1).padStart(2, '0'), 0, 5);
+        context.restore();
+      }
+    }
+
+    function drawBox(context, raisedIndex, emphasis) {
+      const w = BOX_WIDTH;
+      const d = BOX_DEPTH;
+      const rim = BOX_RIM;
+      context.clearRect(0, 0, WIDTH, HEIGHT);
+      context.strokeStyle = INK;
+      context.lineJoin = 'round';
+      context.lineCap = 'round';
+
+      const left = project(0, 0, 0);
+      const front = project(w, 0, 0);
+      const right = project(w, d, 0);
+      polygon(context, [
+        [left[0] - 1, left[1]],
+        [front[0] + 16 + 6 * emphasis, front[1] + 10 + 3 * emphasis],
+        [right[0] + 33 + 8 * emphasis, right[1] + 9 + 2 * emphasis],
+        [right[0] + 13, right[1] - 3]
+      ], `rgba(44, 40, 29, ${.32 + .53 * emphasis})`, 0);
+
+      plane(context, [[0, 0, 0], [w, 0, 0], [w, d, 0], [0, d, 0]], '#b9a887');
+      plane(context, [[0, d, 0], [w, d, 0], [w, d, rim], [0, d, rim]], '#bea981');
+      plane(context, [[0, 0, 0], [0, d, 0], [0, d, rim], [0, 0, rim]], '#cfbd97');
+
+      for (let index = FILE_DEPTHS.length - 1; index >= 0; index--) {
+        drawFolder(context, index, raisedIndex === index, emphasis);
+      }
+
+      plane(context, [[w, 0, 0], [w, d, 0], [w, d, rim], [w, 0, rim]], '#d1bd95');
+      plane(context, [[0, 0, 0], [w, 0, 0], [w, 0, rim], [0, 0, rim]], '#e9dbc0');
+      plane(context, [[46, 0, 20], [105, 0, 20], [105, 0, 37], [46, 0, 37]], '#f7efd9');
+
+      const [labelX, labelY] = project(75.5, 0, 25);
+      context.save();
+      context.transform(1, .225, 0, 1, labelX, labelY);
+      context.textAlign = 'center';
+      context.font = '600 9px Segoe UI, sans-serif';
+      context.fillStyle = INK;
+      context.fillText('PORTFOLIO', 0, 0);
+      context.restore();
+    }
+
+    function setupTile(button) {
+      const canvas = button.querySelector('canvas');
+      const density = Math.min(devicePixelRatio || 1, 3);
+      canvas.width = WIDTH * density;
+      canvas.height = HEIGHT * density;
+      const context = canvas.getContext('2d');
+      if (!context) return;
+      context.scale(canvas.width / WIDTH, canvas.height / HEIGHT);
+
+      const index = Number(button.dataset.file) - 1;
+      let hovered = false;
+      let emphasis = 0;
+      let frame;
+      const repaint = () => drawBox(context, index, emphasis);
+
+      function update() {
+        const active = hovered || button.matches(':focus-visible, [aria-pressed="true"]');
+        const target = active ? 1 : 0;
+        cancelAnimationFrame(frame);
+
+        if (reduceMotion.matches || emphasis === target) {
+          emphasis = target;
+          repaint();
+          return;
+        }
+
+        const start = performance.now();
+        const initial = emphasis;
+        function animate(now) {
+          const progress = Math.min((now - start) / 230, 1);
+          emphasis = initial + (target - initial) * (1 - (1 - progress) ** 3);
+          repaint();
+          if (progress < 1) frame = requestAnimationFrame(animate);
+        }
+        frame = requestAnimationFrame(animate);
+      }
+
+      button.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'touch') return;
+        hovered = true;
+        update();
+      });
+      button.addEventListener('pointerleave', () => { hovered = false; update(); });
+      button.addEventListener('focus', update);
+      button.addEventListener('blur', update);
+      reduceMotion.addEventListener('change', update);
+      repaint();
+      return update;
+    }
+
+    const refreshTiles = buttons.map(setupTile);
+    buttons.forEach(button => {
+      button.addEventListener('click', () => {
+        const pin = button.getAttribute('aria-pressed') === 'false';
+        buttons.forEach(tile => tile.setAttribute('aria-pressed', String(tile === button && pin)));
+        refreshTiles.forEach(refresh => refresh?.());
+      });
+    });
+  </script>
+</body>
+</html>
