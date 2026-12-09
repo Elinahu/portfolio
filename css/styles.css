@@ -287,9 +287,10 @@ body:not([data-page="home"]) main { padding-top: 16px; }
 body[data-page="portfolio"] main { max-width: 1280px; margin-inline: auto; }
 body[data-page="project"] .section-nav-label { overflow-wrap: anywhere; }
 .site-header .is-nav-title .project-nav-title { font-size: clamp(12px, 2.2cqw, 24px); line-height: 1.05; }
-.project-document { max-width: 1400px; margin-inline: auto; padding-bottom: 40px; }
-.project-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.open-pdf, .reader-controls button {
+body[data-page="project"] .site-shell { padding-inline: clamp(12px, 1vw, 20px); }
+.project-document { margin-inline: auto; padding-bottom: 40px; }
+.project-toolbar { display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+.open-pdf {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -304,10 +305,6 @@ body[data-page="project"] .section-nav-label { overflow-wrap: anywhere; }
 }
 .open-pdf { flex-shrink: 0; white-space: nowrap; }
 .open-pdf:is(:hover, :focus-visible) { box-shadow: 2px 3px 0 var(--ink); }
-.reader-controls { display: flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: 15px; }
-.reader-controls button { min-width: 40px; padding-inline: 10px; white-space: nowrap; }
-.reader-controls button:disabled { opacity: .4; cursor: default; }
-.reader-zoom { min-width: 48px; text-align: center; font-variant-numeric: tabular-nums; }
 .project-reader { overflow-x: auto; border: 1px solid var(--ink); border-radius: 5px; overscroll-behavior-inline: contain; }
 .project-reader:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 .project-canvas { width: 100%; }
@@ -712,6 +709,8 @@ body[data-page="about"] main {
 }
 .study-card { min-width: 0; }
 .visual-studies { max-width: 960px; margin-inline: auto; padding-bottom: 48px; }
+.visual-period { margin-bottom: 20px; text-align: center; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.visual-period span { white-space: nowrap; }
 .model-study + .model-study { margin-top: 36px; }
 .model-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2.5vw, 32px); }
 .model-stage {
@@ -812,7 +811,7 @@ body[data-page="about"] main {
   cursor: pointer;
 }
 
-.computing-case { --computing-content-width: 900px; max-width: 1120px; margin-inline: auto; padding-bottom: 64px; }
+.computing-case { --computing-content-width: 960px; max-width: var(--computing-content-width); margin-inline: auto; padding-bottom: 64px; }
 .computing-introduction { max-width: var(--computing-content-width); margin-inline: auto; }
 .computing-project-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: baseline; gap: 24px; }
 .computing-project-heading h2 { font: 700 20px/1.4 var(--serif); }
@@ -848,14 +847,14 @@ body[data-page="about"] main {
 .computing-screen-scroll { overflow-x: auto; }
 .computing-screen-atlas { position: relative; width: 100%; }
 .computing-screen-preview { position: absolute; min-width: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
-.computing-screen-preview.is-ui-component { min-width: 24px; }
-.computing-screen-art { display: block; width: 100%; height: auto; overflow: hidden; }
+/* Exported gradients are translucent; match the original design canvas. */
+.computing-screen-art { display: block; width: 100%; height: auto; overflow: hidden; background: #f5f5f5; }
 .computing-screen-caption { position: absolute; bottom: calc(100% + 4px); left: 0; display: block; max-width: 100%; font-size: 12px; line-height: 1.2; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .is-ui-component .computing-screen-caption { font-size: 10px; }
 .computing-interaction-lines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; color: #536cc9; }
 .computing-interaction-lines[hidden] { display: none; }
-.computing-interaction-lines g path { fill: none; stroke: currentColor; stroke-width: 6; stroke-dasharray: 24 18; stroke-linecap: round; opacity: .85; }
-.computing-interaction-lines circle { fill: var(--paper); stroke: currentColor; stroke-width: 5; }
+.computing-interaction-lines g path { fill: none; stroke: currentColor; stroke-width: 4; stroke-dasharray: 16 12; stroke-linecap: round; opacity: .85; }
+.computing-interaction-lines circle { fill: var(--paper); stroke: currentColor; stroke-width: 3; }
 .computing-interaction-lines marker path { fill: currentColor; }
 @media (max-width: 700px) {
   .computing-project-heading { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 16px; }
@@ -964,11 +963,7 @@ body[data-page="about"] main {
 .project-navigation .project-page-button:is(:hover, :focus-visible) { transform: rotate(var(--button-angle)) scale(1.06); }
 
 @media (max-width: 420px) {
-  .project-toolbar { gap: 8px; }
-  .project-toolbar .open-pdf, .reader-controls button { padding-inline: 6px; font-size: 13px; }
-  .reader-controls { gap: 4px; font-size: 13px; }
-  .reader-controls button { min-width: 32px; }
-  .reader-zoom { min-width: 40px; }
+  .project-toolbar .open-pdf { padding-inline: 6px; font-size: 13px; }
 }
 
 @media (min-width: 1440px) and (min-height: 760px) {

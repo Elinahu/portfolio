@@ -143,6 +143,7 @@
 
   const visual = () => `
     <main id="main" class="visual-studies">
+      <p class="visual-period">Completed · <span><time datetime="2026-05">2026.05</time>–<time datetime="2026-06">2026.06</time></span></p>
       ${data.visualStudies.map(study => `
         <section class="model-study" aria-label="${escapeText(study.title)}">
           <div class="model-pair">
@@ -152,12 +153,8 @@
         </section>`).join('')}
     </main>`;
 
-  const computingScreen = (project, screen) => `
-    <svg class="computing-screen-art" viewBox="${screen.x} ${screen.y} ${screen.width} ${screen.height}" width="${screen.width}" height="${screen.height}" role="img" aria-label="${escapeText(screen.title)}" xmlns="http://www.w3.org/2000/svg">
-      <svg x="${screen.x}" y="${screen.y}" width="${screen.width}" height="${screen.height}" viewBox="${screen.x} ${screen.y} ${screen.width} ${screen.height}" overflow="hidden">
-        <image href="${escapeText(assetPath(project.flowchart.image))}" x="0" y="0" width="${project.flowchart.width}" height="${project.flowchart.height}" />
-      </svg>
-    </svg>`;
+  const computingScreen = screen => `
+    <img class="computing-screen-art" src="${escapeText(assetPath(screen.image))}" alt="${escapeText(screen.title)}" width="${screen.width}" height="${screen.height}" loading="lazy" decoding="async">`;
 
   const computingConnections = project => {
     const screens = new Map(project.screens.map(screen => [screen.id, screen]));
@@ -165,9 +162,9 @@
       const source = screens.get(connection.from);
       const target = screens.get(connection.to);
       const sx = source.x + source.width * connection.at[0];
-      const sy = source.y + source.height * connection.at[1] + 100;
+      const sy = source.y + source.height * connection.at[1];
       const centerX = target.x + target.width / 2;
-      const centerY = target.y + target.height / 2 + 100;
+      const centerY = target.y + target.height / 2;
       const horizontal = Math.abs(centerX - sx) > Math.abs(centerY - sy) * .85;
       const lane = (index % 5 - 2) * 16;
       let tx, ty, c1x, c1y, c2x, c2y;
@@ -181,7 +178,7 @@
       } else {
         const direction = centerY >= sy ? 1 : -1;
         tx = centerX + lane;
-        ty = direction > 0 ? target.y + 100 : target.y + target.height + 100;
+        ty = direction > 0 ? target.y : target.y + target.height;
         const bend = Math.max(90, Math.min(650, Math.abs(ty - sy) * .45));
         c1x = sx; c1y = sy + direction * bend;
         c2x = tx; c2y = ty - direction * bend;
@@ -212,13 +209,13 @@
             <button class="computing-interaction-toggle" type="button" aria-pressed="false" aria-controls="computing-interaction-lines">Show interactions</button>
           </div>
           <div class="computing-screen-scroll" tabindex="0" role="region" aria-label="Interface design board">
-          <div class="computing-screen-atlas" style="aspect-ratio: ${project.flowchart.width} / ${project.flowchart.height + 100}">
+          <div class="computing-screen-atlas" style="aspect-ratio: ${project.board.width} / ${project.board.height}">
           ${[...project.screens].sort((a, b) => a.y - b.y || a.x - b.x).map(screen => `
-            <figure class="computing-screen-preview${screen.kind === 'component' ? ' is-ui-component' : ''}" data-computing-screen="${screen.id}" title="${escapeText(screen.title)}" style="left:${screen.x / project.flowchart.width * 100}%;top:${(screen.y + 100) / (project.flowchart.height + 100) * 100}%;width:${screen.width / project.flowchart.width * 100}%">
-              ${computingScreen(project, screen)}
+            <figure class="computing-screen-preview${screen.kind === 'component' ? ' is-ui-component' : ''}" data-computing-screen="${screen.id}" title="${escapeText(screen.title)}" style="left:${screen.x / project.board.width * 100}%;top:${screen.y / project.board.height * 100}%;width:${screen.width / project.board.width * 100}%">
+              ${computingScreen(screen)}
               ${screen.caption === false ? '' : `<figcaption class="computing-screen-caption">${escapeText(screen.title)}</figcaption>`}
             </figure>`).join('')}
-            <svg class="computing-interaction-lines" id="computing-interaction-lines" viewBox="0 0 ${project.flowchart.width} ${project.flowchart.height + 100}" role="img" aria-label="Prototype interaction connections" aria-hidden="true" hidden xmlns="http://www.w3.org/2000/svg">
+            <svg class="computing-interaction-lines" id="computing-interaction-lines" viewBox="0 0 ${project.board.width} ${project.board.height}" role="img" aria-label="Prototype interaction connections" aria-hidden="true" hidden xmlns="http://www.w3.org/2000/svg">
               <defs><marker id="computing-connection-arrow" viewBox="0 0 20 20" refX="18" refY="10" markerWidth="22" markerHeight="22" markerUnits="userSpaceOnUse" orient="auto"><path d="M 1 1 L 19 10 L 1 19 Z"/></marker></defs>
               ${computingConnections(project)}
             </svg>
@@ -235,14 +232,8 @@
       <main id="main" class="project-document">
         <div class="project-toolbar">
           <a class="open-pdf" href="${escapeText(assetPath(project.pdf))}" target="_blank" rel="noopener">Open PDF</a>
-          <div class="reader-controls" role="group" aria-label="Presentation zoom">
-            <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
-            <output class="reader-zoom" aria-live="polite">100%</output>
-            <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
-            <button type="button" data-zoom="fit">Fit width</button>
-          </div>
         </div>
-        <div class="project-reader" tabindex="0" aria-label="${escapeText(project.title)} presentation; scroll to read, or zoom for details">
+        <div class="project-reader" tabindex="0" aria-label="${escapeText(project.title)} presentation; scroll to read">
           <div class="project-canvas">
             ${project.pages.map((sheet, index) => `
               <figure class="project-sheet" id="presentation-page-${index + 1}">
@@ -282,35 +273,6 @@
       interactionLines.toggleAttribute('hidden', !visible);
       interactionLines.setAttribute('aria-hidden', String(!visible));
     });
-  }
-
-  const reader = document.querySelector('.project-reader');
-  if (reader) {
-    const canvas = reader.querySelector('.project-canvas');
-    const output = document.querySelector('.reader-zoom');
-    let zoom = 100;
-    const setZoom = value => {
-      const oldZoom = zoom;
-      const maxZoom = reader.clientWidth < 700 ? 600 : 300;
-      zoom = Math.max(100, Math.min(maxZoom, value));
-      const center = reader.scrollLeft + reader.clientWidth / 2;
-      canvas.style.width = zoom + '%';
-      reader.scrollLeft = Math.max(0, center * zoom / oldZoom - reader.clientWidth / 2);
-      output.value = zoom + '%';
-      document.querySelector('[data-zoom="out"]').disabled = zoom === 100;
-      document.querySelector('[data-zoom="in"]').disabled = zoom === maxZoom;
-    };
-    document.querySelectorAll('[data-zoom]').forEach(button => button.addEventListener('click', () => {
-      setZoom(button.dataset.zoom === 'fit' ? 100 : zoom + (button.dataset.zoom === 'in' ? 25 : -25));
-    }));
-    reader.addEventListener('keydown', event => {
-      if (event.target !== reader || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (['+', '=', '-', '0'].includes(event.key)) {
-        event.preventDefault();
-        setZoom(event.key === '0' ? 100 : zoom + (event.key === '-' ? -25 : 25));
-      }
-    });
-    setZoom(100);
   }
 
 })();

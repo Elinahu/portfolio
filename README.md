@@ -58,13 +58,13 @@ A 380ms ease-in-out transition exchanges the old and new title widths together. 
 
 ## Portfolio presentations
 
-Project order: Cardboard World; Relics of Chang'an; N-01; Magic Repair Shop. Each supplied PDF is a single tall presentation page. The web version retains the original layout as a 2400px-wide WebP, with responsive, percentage-positioned hyperlinks matching the PDF annotations. Covers use the first-page header artwork. Originals are retained unchanged under `assets/projects/01` through `04`.
+Project order: Cardboard World -2026.08; Relics of Chang'an -2026.09; Magic Repair Shop -2026.10; N-01 -2026.11. Each supplied PDF is a single tall presentation page. The web version retains the original layout as a 2400px-wide WebP, with responsive, percentage-positioned hyperlinks matching the PDF annotations. Covers use the first-page header artwork. Originals are retained unchanged under `assets/projects/01` through `04`.
 
-N-01 preserves its gameplay video and playable GitHub Pages link; Magic Repair Shop preserves its gameplay video link. The links remain clickable in their original artwork positions; separate video and play buttons are omitted. Zoom controls and keyboard + / - / 0 allow magnification; Fit width restores the starting view. Mobile readers can zoom to 600%, desktop readers to 300%.
+N-01 preserves its gameplay video and playable GitHub Pages link; Magic Repair Shop preserves its gameplay video link. The links remain clickable in their original artwork positions; separate video and play buttons are omitted. Presentations fit the available page width without custom zoom controls.
 
 Validation covered ordering, image assets, page titles, link destinations, link alignment during zoom, responsive overflow, reset behavior, and original PDF responses. Original PDF copies were checked by SHA-256 against the supplied files. The playable N-01 URL opened successfully; YouTube playback could not be verified from this network. Intermediate PDF renders and local verification files live in ignored `tmp/`.
 
-Project card captions are centered and have no decorative star. Detail pages show Open PDF on the left of the zoom toolbar, with Fit width on the right. Their bottom navigation uses square All projects and Next buttons with black outlines and hard shadows.
+Project card captions are centered and have no decorative star. Detail pages use the full viewport width with 12–20px side gutters and show Open PDF centered above the presentation. Their bottom navigation uses square All projects and Next buttons with black outlines and hard shadows.
 
 ## 3D studies
 
@@ -76,10 +76,12 @@ The current snapshot is publicly hosted as [outside](https://outside.mintylyric2
 
 ## Computing project
 
-The centered resume-style text block stays 900px wide. Beneath it, 29 static interface items retain the reference board arrangement: 14 screens in three staggered rows plus 15 small component/state groups at their original positions. The unframed board uses proportional positions within a 3492 × 2368 layout (100 source pixels reserved for upper labels), instead of a uniform card grid. On mobile the board remains at least 720px wide and scrolls locally, preserving the composition without overflowing the page. Images no longer open an enlarged view.
+The centered resume-style text block and interface board share a 960px maximum width, matching the 3D & Visual gallery. Beneath the text, 28 interface items follow the supplied tall reference layout: login and registration with their components at the top; personal center, history and files across the middle; file results, company selection and fan results below; motor results and the two scanning screens at the bottom. The Role menu sits to the left of Registration with a gap between them. The unframed board uses proportional positions within a 1900 × 4410 layout. On mobile the board remains at least 720px wide and scrolls locally. Images do not open an enlarged view.
 
-The original JiShi Design page export remains unchanged at `assets/computing/nameplate-design.png` (3492 × 2268). `computingProject.screens` defines each original artboard or component boundary; nested SVG viewports prevent neighboring canvas content from appearing. `computingProject.connections` records 56 connections inspected in the source Prototype view. Show interactions / Hide interactions toggles a dashed SVG arrow layer, hidden by default. The layer shares the board coordinate system so it stays aligned when resized or scrolled. Verified mouse and keyboard toggling, unchanged image geometry, absence of image dialogs, and mobile horizontal browsing without page overflow.
+The supplied independent exports from `D:/download/铭牌识别系统/` are stored under `assets/computing/screens/`: lightweight SVGs are copied unchanged, and larger exports are rendered as 720px-wide WebP images. The old full-board export remains at `assets/computing/nameplate-design.png` for reference. `computingProject.screens` defines each item's image and board position. The pump results screen and its five incoming/outgoing connections are omitted; 51 prototype connections remain. Show interactions / Hide interactions toggles a dashed SVG arrow layer, hidden by default. Arrow endpoints derive from the relocated items and share the board coordinate system when resized or scrolled. Verified all 28 images, every connection endpoint, and mouse and keyboard toggling in the browser.
 
 The centered interaction toggle uses a #FFD4AC sticker, a -3deg resting angle, and a 4px/5px black hard shadow. Hover straightens it at 1.05 scale; the persistent aria-pressed state uses 1.0 scale, no shadow, and the current page background. Transform, shadow, and background transitions take 220ms without changing the board layout.
+
+Computing artwork uses a #F5F5F5 backing to match the original design canvas. Several exports contain translucent gradients; this backing preserves their pale yellow/green colors against the orange page background.
 
 Folder organization validation covered 10 HTML pages and 41 local paths, including CSS fonts, project PDFs, images, and navigation at both the domain root and a GitHub repository subpath. The outside export retains lightweight redirects from the old flat page URLs to html/; the working source keeps only the homepage HTML at the root.
